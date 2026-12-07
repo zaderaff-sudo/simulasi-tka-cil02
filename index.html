@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simulasi Soal TKA — SDN Cililitan 02</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --card: rgba(255, 255, 255, 0.92);
+      --card-solid: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(226, 232, 240, 0.85);
+      --bindo: #0284c7;
+      --bindo-dark: #1d4ed8;
+      --bindo-soft: #e0f2fe;
+      --mtk: #0d9488;
+      --mtk-dark: #0f766e;
+      --mtk-soft: #ccfbf1;
+      --warn-bg: rgba(255, 251, 235, 0.94);
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Nunito', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background-color: #e2e8f0;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== BACKGROUND PENUH DIAM (TIDAK IKUT SCROLL) + EFEK LEMBUT ===== */
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: #dbeafe;
+      background-image: url('bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      /* Efek lembut: sedikit blur & reduksi warna biar tidak mentereng */
+      filter: blur(2.5px) saturate(0.82);
+      transform: scale(1.04); /* Cegah pinggiran putih efek blur */
+    }
+
+    .page-bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      /* Lapisan kabut tipis supaya teks & kartu selalu kontras dan nyaman dibaca */
+      background: linear-gradient(
+        180deg,
+        rgba(241, 245, 249, 0.68) 0%,
+        rgba(241, 245, 249, 0.78) 50%,
+        rgba(226, 232, 240, 0.84) 100%
+      );
+      pointer-events: none;
+    }
+
+    /* ===== ANIMASI MASUK ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-up {
+      animation: fadeUp 0.35s ease-out both;
+    }
+
+    /* ===== TOP NAVBAR ===== */
+    .navbar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .nav-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 11px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .nav-logo {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #e0f2fe;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      padding: 2px;
+      transition: transform 0.2s ease;
+    }
+
+    .nav-brand:hover .nav-logo {
+      transform: scale(1.06);
+    }
+
+    .nav-logo-fallback {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+
+    .nav-title { font-weight: 900; font-size: 15.5px; line-height: 1.2; letter-spacing: 0.2px; }
+    .nav-sub { font-size: 11.5px; color: var(--muted); font-weight: 700; }
+
+    .nav-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #eff6ff, #e0f2fe);
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.08);
+    }
+
+    .nav-badge::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+
+    /* ===== HERO BANNER ===== */
+    .hero {
+      position: relative;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.84) 0%, rgba(12, 74, 110, 0.80) 55%, rgba(13, 148, 136, 0.78) 100%);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      color: #fff;
+      padding: 46px 18px 72px;
+      text-align: center;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    /* Cahaya dekoratif halus di hero */
+    .hero::before, .hero::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(50px);
+      opacity: 0.35;
+    }
+    .hero::before {
+      width: 260px; height: 260px;
+      background: #38bdf8;
+      top: -90px; left: -60px;
+    }
+    .hero::after {
+      width: 280px; height: 280px;
+      background: #2dd4bf;
+      bottom: -110px; right: -60px;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .hero-logo-ring {
+      display: inline-flex;
+      padding: 6px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      margin-bottom: 14px;
+    }
+
+    .hero-logo {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 50%;
+      padding: 5px;
+      display: block;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+      padding: 5px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: clamp(26px, 4.6vw, 40px);
+      font-weight: 900;
+      line-height: 1.18;
+      margin-bottom: 12px;
+      letter-spacing: -0.3px;
+      text-shadow: 0 3px 16px rgba(0, 0, 0, 0.28);
+    }
+
+    .hero p {
+      font-size: 15.5px;
+      color: rgba(241, 245, 249, 0.94);
+      max-width: 620px;
+      margin: 0 auto;
+      font-weight: 600;
+    }
+
+    /* ===== KONTEN UTAMA ===== */
+    .main-wrap {
+      flex: 1;
+      width: 100%;
+      max-width: 1060px;
+      margin: -38px auto 44px;
+      padding: 0 18px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .main-wrap.detail-mode {
+      margin-top: 26px;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07), 0 1px 3px rgba(15, 23, 42, 0.04);
+      padding: 26px;
+      margin-bottom: 24px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #0284c7;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .about-text {
+      font-size: 14.5px;
+      color: #334155;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .feature-item {
+      background: rgba(248, 250, 252, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .feature-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .feat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .feat-icon.blue { background: #e0f2fe; color: #0284c7; }
+    .feat-icon.teal { background: #ccfbf1; color: #0d9488; }
+    .feat-icon.indigo { background: #e0e7ff; color: #4f46e5; }
+
+    .feature-item b {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .feature-item span {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      display: block;
+      line-height: 1.5;
+    }
+
+    /* ===== HEADER SEKSI PILIH MAPEL ===== */
+    .section-header-glass {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      padding: 8px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      margin-bottom: 14px;
+    }
+
+    /* ===== PILIHAN MATA PELAJARAN ===== */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .subject-card {
+      position: relative;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 24px;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      padding: 28px 26px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .subject-card::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 5px;
+    }
+    .subject-card.bindo::before { background: linear-gradient(90deg, #38bdf8, #2563eb); }
+    .subject-card.mtk::before { background: linear-gradient(90deg, #2dd4bf, #0284c7); }
+
+    .subject-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 18px 38px rgba(15, 23, 42, 0.13);
+    }
+
+    .subject-card.bindo:hover { border-color: #38bdf8; }
+    .subject-card.mtk:hover { border-color: #2dd4bf; }
+
+    .subj-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .subj-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bindo .subj-icon { background: linear-gradient(135deg, #e0f2fe, #dbeafe); color: var(--bindo); }
+    .mtk .subj-icon { background: linear-gradient(135deg, #ccfbf1, #e0f2fe); color: var(--mtk); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    .subject-card h2 {
+      font-size: 23px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .subject-card p {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .meta-tag {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 9px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* ===== TOMBOL ===== */
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn .arrow {
+      transition: transform 0.18s ease;
+      display: inline-block;
+    }
+    .subject-card:hover .btn .arrow,
+    .btn:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    .btn-bindo {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-mtk {
+      background: linear-gradient(135deg, #0d9488, #0284c7);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+    }
+
+    .btn-bindo:hover, .btn-mtk:hover {
+      filter: brightness(1.06);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      border: 1.5px solid #cbd5e1;
+      padding: 9px 16px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+    .btn-back:hover { background: #ffffff; border-color: #94a3b8; }
+
+    .btn-disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-full { width: 100%; }
+
+    /* ===== HALAMAN DETAIL MAPEL (TATA CARA & ATURAN) ===== */
+    .detail-banner {
+      border-radius: 22px;
+      padding: 28px 26px;
+      color: #fff;
+      margin-bottom: 20px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .detail-banner.bindo {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.94), rgba(79, 70, 229, 0.94));
+    }
+
+    .detail-banner.mtk {
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.94), rgba(2, 132, 199, 0.94));
+    }
+
+    .detail-banner h2 {
+      font-size: clamp(22px, 3.8vw, 31px);
+      font-weight: 900;
+      margin: 6px 0;
+    }
+
+    .detail-banner p {
+      font-size: 14.5px;
+      opacity: 0.95;
+      font-weight: 600;
+      max-width: 680px;
+    }
+
+    .detail-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .detail-stat {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 900;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .rules-box {
+      background: var(--warn-bg);
+      backdrop-filter: blur(12px);
+      border: 1.5px solid var(--warn-border);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(180, 83, 9, 0.06);
+    }
+
+    .rules-box h3 {
+      color: var(--warn-text);
+      font-size: 17.5px;
+      font-weight: 900;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rules-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #78350f;
+    }
+
+    /* ===== DAFTAR PAKET SOAL ===== */
+    .paket-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .paket-card {
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      background: rgba(248, 250, 252, 0.9);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .paket-card.active {
+      background: #ffffff;
+      border-color: #93c5fd;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.07);
+    }
+
+    .paket-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .paket-head h4 { font-size: 18px; font-weight: 900; }
+
+    .badge-soon {
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .paket-desc { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+
+    /* ===== FOOTER + LOGO GEMINI ===== */
+    footer {
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      padding: 30px 18px;
+      text-align: center;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .footer-credit {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 10px;
+    }
+
+    .accent-name {
+      color: #38bdf8;
+      font-weight: 900;
+    }
+
+    .gemini-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 3px 11px 3px 8px;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+
+    .gemini-icon {
+      width: 17px;
+      height: 17px;
+      display: block;
+      filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.65));
+    }
+
+    .gemini-text {
+      background: linear-gradient(90deg, #60a5fa, #c084fc, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 900;
+      font-size: 13.5px;
+      letter-spacing: 0.2px;
+    }
+
+    .footer-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+
+    /* ===== RESPONSIF HP ===== */
+    @media (max-width: 780px) {
+      .feature-grid, .subject-grid, .guide-grid, .paket-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero { padding: 36px 16px 56px; }
+      .hero-logo { width: 64px; height: 64px; }
+      .card { padding: 20px; }
+      .subject-card { padding: 22px 18px; }
+      .nav-title { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAPISAN BACKGROUND TETAP (TIDAK IKUT SCROLL) -->
+  <div class="page-bg" aria-hidden="true"></div>
+  <div class="page-bg-overlay" aria-hidden="true"></div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand" onclick="bukaHalaman('home')">
+        <img id="navLogo" class="nav-logo" alt="Logo SDN Cililitan 02">
+        <div id="navFallback" class="nav-logo-fallback hidden">02</div>
+        <div>
+          <div class="nav-title">TKA SDN CILILITAN 02</div>
+          <div class="nav-sub">Portal Latihan &amp; Simulasi Kelas VI</div>
+        </div>
+      </div>
+      <span class="nav-badge">Tahun 2027</span>
+    </div>
+  </nav>
+
+  <!-- HERO (TAMPIL DI BERANDA) -->
+  <header id="heroSection" class="hero">
+    <div class="hero-inner fade-up">
+      <div id="heroLogoWrap" class="hero-logo-ring">
+        <img id="heroLogo" class="hero-logo" alt="Logo SDN Cililitan 02">
+      </div>
+      <div><span class="hero-pill">PORTAL SIMULASI RESMI &bull; KELAS VI</span></div>
+      <h1>SIMULASI SOAL TKA<br>SDN CILILITAN 02</h1>
+      <p>Latihan mandiri berbasis komputer untuk melatih kesiapan, ketelitian, dan strategi menjawab soal Tes Kemampuan Akademik (TKA).</p>
+    </div>
+  </header>
+
+  <!-- AREA KONTEN -->
+  <main id="mainWrap" class="main-wrap">
+
+    <!-- ==================== VIEW 1: BERANDA ==================== -->
+    <section id="viewHome" class="fade-up">
+      <!-- Penjelasan Tujuan Portal -->
+      <div class="card">
+        <div class="section-label">Tentang Portal Ini</div>
+        <h2 class="section-title">Kenapa Perlu Latihan Simulasi TKA?</h2>
+        <p class="about-text">
+          Situs ini dibuat sebagai sarana latihan ujian digital bagi siswa kelas VI SDN Cililitan 02 agar terbiasa mengerjakan soal literasi dan numerasi dengan tampilan layar, pengatur waktu, serta variasi bentuk soal yang menyerupai ujian TKA sebenarnya.
+        </p>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <div class="feat-icon blue">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <b>3 Bentuk Soal Resmi</b>
+            <span>Terdiri dari Pilihan Ganda, MCMA (pilih lebih dari satu jawaban benar), dan tabel Kategori.</span>
+          </div>
+          <div class="feature-item">
+            <div class="feat-icon teal">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <b>Latih Fokus &amp; Manajemen Waktu</b>
+            <span>Dilengkapi penunjuk waktu mundur, penanda ragu-ragu, dan peta nomor soal otomatis.</span>
+          </div>
+          <div class="feature-item">
+            <div class="feat-icon indigo">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </div>
+            <b>Rekap &amp; Analisis Otomatis</b>
+            <span>Hasil pengerjaan langsung tercatat untuk membantu guru memetakan materi yang perlu diperkuat.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pilihan Mata Pelajaran -->
+      <div class="section-header-glass">
+        <div class="section-label">Mulai Simulasi</div>
+        <h2 class="section-title" style="margin-bottom:0;">Pilih Mata Pelajaran</h2>
+      </div>
+
+      <div class="subject-grid">
+        <!-- Kartu Bahasa Indonesia -->
+        <article class="subject-card bindo" onclick="bukaHalaman('bindo')">
+          <div>
+            <div class="subj-top">
+              <div class="subj-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </div>
+              <span class="status-pill">Paket 1 Tersedia</span>
+            </div>
+            <h2>Bahasa Indonesia</h2>
+            <p>Latihan pemahaman teks informasi dan teks fiksi: menemukan informasi tersurat, menyimpulkan ide pokok, makna ungkapan, hingga evaluasi isi bacaan.</p>
+            <div class="meta-tags">
+              <span class="meta-tag">30 Soal</span>
+              <span class="meta-tag">60 Menit</span>
+              <span class="meta-tag">10 Teks Bacaan</span>
+            </div>
+          </div>
+          <button class="btn btn-bindo btn-full">Masuk Laman Bahasa Indonesia <span class="arrow">&rarr;</span></button>
+        </article>
+
+        <!-- Kartu Matematika -->
+        <article class="subject-card mtk" onclick="bukaHalaman('mtk')">
+          <div>
+            <div class="subj-top">
+              <div class="subj-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18L12 4 3 20z"/><path d="M12 10v6"/><path d="M9 16h6"/></svg>
+              </div>
+              <span class="status-pill">Paket 1 Tersedia</span>
+            </div>
+            <h2>Matematika</h2>
+            <p>Latihan numerasi mencakup elemen Bilangan, Geometri &amp; Pengukuran (dilengkapi ilustrasi bangun &amp; sudut), serta Penyajian dan Analisis Data.</p>
+            <div class="meta-tags">
+              <span class="meta-tag">30 Soal</span>
+              <span class="meta-tag">75 Menit</span>
+              <span class="meta-tag">Visual &amp; Hitungan</span>
+            </div>
+          </div>
+          <button class="btn btn-mtk btn-full">Masuk Laman Matematika <span class="arrow">&rarr;</span></button>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LAMAN UTAMA MAPEL ==================== -->
+    <section id="viewDetail" class="hidden fade-up">
+      <button class="btn btn-back" onclick="bukaHalaman('home')">&larr; Kembali ke Pilihan Mata Pelajaran</button>
+
+      <div id="detailBanner" class="detail-banner">
+        <span class="hero-pill" style="margin-bottom:6px;">LAMAN UTAMA MATA PELAJARAN</span>
+        <h2 id="detailTitle">Mata Pelajaran</h2>
+        <p id="detailDesc"></p>
+        <div class="detail-stats" id="detailStats"></div>
+      </div>
+
+      <div class="guide-grid">
+        <!-- Tata Cara -->
+        <div class="card" style="margin-bottom:0;">
+          <div class="section-label">Panduan Siswa</div>
+          <h3 class="section-title" style="font-size:18.5px;">Tata Cara Pengerjaan</h3>
+          <ol class="steps-list" id="detailSteps"></ol>
+        </div>
+
+        <!-- Aturan Ujian -->
+        <div class="rules-box">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Aturan &amp; Sistem Fokus Ujian
+          </h3>
+          <ul class="rules-list" id="detailRules"></ul>
+        </div>
+      </div>
+
+      <!-- Pilihan Paket Soal -->
+      <div class="card">
+        <div class="section-label">Siap Mengerjakan?</div>
+        <h3 class="section-title" style="font-size:19.5px;">Pilih Paket Simulasi</h3>
+        <div class="paket-grid" id="paketGrid"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER DENGAN LOGO GEMINI -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-credit">
+        <span>Conceived &amp; Directed by <span class="accent-name">Muhammad Daffa Rizyanto, S.Pd.</span></span>
+        <span style="opacity:0.45;">&bull;</span>
+        <span>Co-Engineered with</span>
+        <span class="gemini-badge">
+          <svg class="gemini-icon" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Gemini Logo">
+            <defs>
+              <linearGradient id="geminiGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8"/>
+                <stop offset="50%" stop-color="#818CF8"/>
+                <stop offset="100%" stop-color="#C084FC"/>
+              </linearGradient>
+            </defs>
+            <path d="M14 2C14 8.62742 19.3726 14 26 14C19.3726 14 14 19.3726 14 26C14 19.3726 8.62742 14 2 14C8.62742 14 14 8.62742 14 2Z" fill="url(#geminiGrad)"/>
+          </svg>
+          <span class="gemini-text">Gemini</span>
+        </span>
+      </div>
+      <div class="footer-sub">
+        &copy; 2027 Portal Simulasi TKA SDN Cililitan 02 &mdash; Built for Interactive Elementary Learning
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI UTAMA (NAMA FILE GAMBAR & LINK PAKET SOAL)
+    // =========================================================================
+    const LOGO_URL = "logo.png";
+
+    const DATA_MAPEL = {
+      bindo: {
+        tema: "bindo",
+        judul: "Simulasi TKA Bahasa Indonesia",
+        deskripsi: "Bacalah setiap teks informasi maupun fiksi dengan cermat sebelum memilih jawaban. Gunakan fitur A-/A+ jika ingin memperbesar ukuran huruf bacaan.",
+        stats: ["30 Butir Soal", "Durasi 60 Menit", "15 PG • 8 MCMA • 7 Kategori"],
+        tataCara: [
+          "Pilih Paket Simulasi yang aktif di bawah, lalu isi <strong>Nama Lengkap</strong> dan pilih <strong>Kelas (6A / 6B / 6C)</strong>.",
+          "Baca teks di panel kiri/atas secara menyeluruh, lalu jawab soal di panel kanan/bawah.",
+          "Perhatikan tanda tipe soal: <strong>Pilihan Ganda</strong> (pilih 1), <strong>MCMA</strong> (centang lebih dari 1 jawaban benar), dan <strong>Kategori</strong> (pilih satu opsi pada setiap baris tabel).",
+          "Gunakan tombol <strong>Ragu-ragu</strong> dan <strong>Peta Soal</strong> untuk memeriksa ulang sebelum menekan <strong>Selesai &amp; Kirim</strong>."
+        ],
+        aturan: [
+          "Dilarang berpindah tab, membuka aplikasi lain, atau keluar dari layar ujian selama pengerjaan.",
+          "Keluar layar lebih dari 7 detik (atau keluar sebentar sebanyak 3 kali) akan otomatis mengulang seluruh jawaban dari nomor 1.",
+          "Teks bacaan dan soal tidak dapat disalin (copy-paste). Kerjakan secara mandiri dan jujur.",
+          "Pastikan koneksi internet stabil saat menekan tombol Kirim agar nilai langsung tercatat."
+        ],
+        paket: [
+          {
+            nama: "Paket 1",
+            status: "Aktif",
+            ket: "10 teks bacaan orisinal (Deskripsi, Prosedur, Eksplanasi, Eksposisi, Pengamatan, Pidato, Surat, Fabel, Puisi, Cerita Anak).",
+            url: "https://script.google.com/macros/s/AKfycby80ZITYU3Okibjlrhtb_FkBm-7w-xc62_CAuN4CyW1y4pQQkBCBB7ln4D-GKjvRIt5/exec"
+          },
+          {
+            nama: "Paket 2",
+            status: "Segera Hadir",
+            ket: "Paket latihan lanjutan Bahasa Indonesia sedang disiapkan.",
+            url: ""
+          }
+        ]
+      },
+      mtk: {
+        tema: "mtk",
+        judul: "Simulasi TKA Matematika",
+        deskripsi: "Siapkan kertas coretan dan alat tulis sebelum memulai. Perhatikan satuan pengukuran, gambar bangun, skala busur derajat, dan data diagram dengan teliti.",
+        stats: ["30 Butir Soal", "Durasi 75 Menit", "Bilangan • Geometri & Pengukuran • Data"],
+        tataCara: [
+          "Siapkan <strong>kertas coretan &amp; pensil/pulpen</strong> terlebih dahulu di meja belajarmu.",
+          "Pilih Paket Simulasi di bawah, lalu isi <strong>Nama Lengkap</strong> dan pilih <strong>Kelas (6A / 6B / 6C)</strong>.",
+          "Cermati gambar bangun, pecahan, atau diagram yang muncul. Pada soal <strong>MCMA</strong> pilih semua pernyataan benar, dan pada <strong>Kategori</strong> isi seluruh baris Benar/Salah.",
+          "Pantau sisa waktu dan pastikan seluruh nomor pada <strong>Peta Soal</strong> sudah berwarna hijau sebelum klik <strong>Selesai &amp; Kirim</strong>."
+        ],
+        aturan: [
+          "Dilarang menggunakan kalkulator, membuka tab lain, atau mencari jawaban di internet.",
+          "Meninggalkan halaman ujian lebih dari 7 detik (atau keluar layar sebanyak 3 kali) akan otomatis mereset seluruh jawaban ke awal.",
+          "Kerjakan hitungan secara mandiri di kertas coretan untuk melatih kecepatan dan ketelitian.",
+          "Tunggu hingga muncul halaman Nilai Akhir sebelum menutup browser agar data tersimpan sempurna."
+        ],
+        paket: [
+          {
+            nama: "Paket 1",
+            status: "Aktif",
+            ket: "30 soal lengkap (9 Bilangan, 16 Geometri & Pengukuran, 5 Data) dilengkapi 11 ilustrasi visual bangun & diagram.",
+            url: "https://script.google.com/macros/s/AKfycby0CoERHHFAwWK_mFCf9nvgqystV6AEuOm5yOAyBTt1dAxil1l4zDFQNq9Ah6RIK30e/exec"
+          },
+          {
+            nama: "Paket 2",
+            status: "Segera Hadir",
+            ket: "Paket latihan lanjutan Matematika sedang disiapkan.",
+            url: ""
+          }
+        ]
+      }
+    };
+
+    // ===== PASANG LOGO SEKOLAH + FALLBACK OTOMATIS =====
+    function initLogo() {
+      const navLogo = document.getElementById("navLogo");
+      const heroLogo = document.getElementById("heroLogo");
+      const heroLogoWrap = document.getElementById("heroLogoWrap");
+      const navFallback = document.getElementById("navFallback");
+
+      if (!LOGO_URL) {
+        navLogo.classList.add("hidden");
+        heroLogoWrap.classList.add("hidden");
+        navFallback.classList.remove("hidden");
+        return;
+      }
+
+      navLogo.src = LOGO_URL;
+      heroLogo.src = LOGO_URL;
+
+      navLogo.onerror = () => {
+        navLogo.classList.add("hidden");
+        navFallback.classList.remove("hidden");
+      };
+      heroLogo.onerror = () => {
+        heroLogoWrap.classList.add("hidden");
+      };
+    }
+
+    // ===== NAVIGASI ANTAR LAMAN =====
+    function bukaHalaman(tujuan, pushHash = true) {
+      if (pushHash) {
+        window.location.hash = tujuan === "home" ? "" : tujuan;
+      }
+
+      const hero = document.getElementById("heroSection");
+      const mainWrap = document.getElementById("mainWrap");
+      const viewHome = document.getElementById("viewHome");
+      const viewDetail = document.getElementById("viewDetail");
+
+      if (tujuan === "home" || !DATA_MAPEL[tujuan]) {
+        hero.classList.remove("hidden");
+        mainWrap.classList.remove("detail-mode");
+        viewHome.classList.remove("hidden");
+        viewDetail.classList.add("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+
+      const m = DATA_MAPEL[tujuan];
+      hero.classList.add("hidden");
+      mainWrap.classList.add("detail-mode");
+      viewHome.classList.add("hidden");
+      viewDetail.classList.remove("hidden");
+
+      const banner = document.getElementById("detailBanner");
+      banner.className = "detail-banner " + m.tema;
+      document.getElementById("detailTitle").textContent = m.judul;
+      document.getElementById("detailDesc").textContent = m.deskripsi;
+
+      document.getElementById("detailStats").innerHTML = m.stats
+        .map(s => `<span class="detail-stat">${s}</span>`)
+        .join("");
+
+      document.getElementById("detailSteps").innerHTML = m.tataCara
+        .map((step, i) => `<li><span class="step-num">${i + 1}</span><span>${step}</span></li>`)
+        .join("");
+
+      document.getElementById("detailRules").innerHTML = m.aturan
+        .map(r => `<li>${r}</li>`)
+        .join("");
+
+      const btnClass = m.tema === "bindo" ? "btn-bindo" : "btn-mtk";
+      document.getElementById("paketGrid").innerHTML = m.paket.map(p => {
+        const aktif = Boolean(p.url);
+        return `
+          <div class="paket-card ${aktif ? 'active' : ''}">
+            <div>
+              <div class="paket-head">
+                <h4>${p.nama}</h4>
+                <span class="${aktif ? 'status-pill' : 'badge-soon'}">${aktif ? 'Siap Dikerjakan' : p.status}</span>
+              </div>
+              <p class="paket-desc" style="margin-top:8px;">${p.ket}</p>
+            </div>
+            ${aktif
+              ? `<a href="${p.url}" class="btn ${btnClass} btn-full">Mulai Simulasi ${p.nama} <span class="arrow">&rarr;</span></a>`
+              : `<span class="btn btn-disabled btn-full">Segera Hadir</span>`
+            }
+          </div>`;
+      }).join("");
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    window.addEventListener("hashchange", () => {
+      const h = window.location.hash.replace("#", "");
+      bukaHalaman(h || "home", false);
+    });
+
+    initLogo();
+    const initialHash = window.location.hash.replace("#", "");
+    bukaHalaman(initialHash || "home", false);
+  </script>
+</body>
+</html>
